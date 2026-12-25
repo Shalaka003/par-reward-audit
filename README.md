@@ -1,36 +1,31 @@
-# Reward receipt audit · PAR Retail
+# PAR Retail · Can 40 points hide two errors?
 
-**Catch two loyalty errors hiding in a balanced total.** An operator can match rewards to receipts before rolling a campaign into more stores. A second award and a missing award can cancel out.
+**Loyalty & Rewards Program Manager**
 
-[Open the interactive concept](https://shalaka003.github.io/par-reward-audit/) · [One-page proposal](brief.pdf) · [Product reference](https://partech.com/solutions/retail/)
+Two shoppers earned 20 points each. Did both get their points?
 
-![Interactive preview of Reward receipt audit](preview.png)
+[Open the demo](https://shalaka003.github.io/par-reward-audit/) · [One-page brief](brief.pdf) · [Product context](https://partech.com/solutions/retail/)
 
-## Try both paths
+![Store 8 rewards ledger](preview.png)
 
-Start in **Store 04 · Double points**. These examples use simulated records.
+## Try each scenario
 
-| Choose | Expected behavior |
-| --- | --- |
-| Check aggregate | 40 expected points and 40 awarded points balance. Receipt-level verification is still due. |
-| Match receipts | Receipt 102 got 40 points. Receipt 103 got none. Pause expansion and review both before any adjustment. |
+- **Match receipts** • Pause expansion. 102 was credited twice. 103 got nothing. Check retries and returns before correcting balances.
+- **Total** • The total balances. Match each receipt to the promotion before approving expansion.
+- **After review** • Both receipts reconcile. In this simulated correction, each receipt has one valid award. Verify the full cohort before expanding.
 
-Open **Explore the model** to inspect the underlying scenarios. You can change inputs and replay the decision without affecting a real account.
+## The Ask
 
-## Design rationale
+Approve a seven-day audit at two stores. Retail Operations would lead validation. Build approval stays separate.
 
-A balanced ledger can hide an extra award and a missed one. I’d join store, receipt and promotion IDs, keep the original retry evidence and verify reversals separately. The program owner gets the affected receipt count before discussing adjustments with the retailer.
+Equal totals cannot detect offsetting errors. An aggregate check can flag issues, but clearance requires receipt-level matching.
 
-## Pilot and rollback
+Join store, receipt and promotion IDs after the posting window. Retain retry evidence and reconcile returns and reversals separately.
 
-**Primary measure** · Receipts with exactly one correct award
+**Go / no-go** Expand only if every eligible receipt has one correct award, totals reconcile and the retailer confirms corrections. On any duplicate, pause the rule and review affected receipts.
 
-Run a two-store pilot for seven days. Compare correct awards per eligible receipt after the posting window. Test replayed receipts and returns. Stop on a duplicate award, disable the new rule, reconcile with the retailer and confirm corrected balances before restart.
+**Outcome** Eligible receipts with exactly one correct award
 
-## Run locally
+At Wells Fargo, I automated data checks across six or more systems and reduced reconciliation issues by 20%.
 
-Download the repository and open `index.html` in a browser. The preview and `sandbox.html` work without dependencies, accounts, API keys or a build step. Open the proposal from the preview to inspect the experiment design. Reload to reset local state.
-
-## Scope
-
-Independent product exploration by [Shalaka Deshpande](https://github.com/Shalaka003). The examples illustrate a hypothesis. They do not report company performance or imply an affiliation with PAR Retail. No production connections, transactions or live writes.
+Independent proposal by [Shalaka Deshpande](https://www.linkedin.com/in/shalaka3/). All examples and thresholds are illustrative. Open index.html locally. The [sandbox](sandbox.html) uses simulated inputs only.

@@ -4,7 +4,7 @@
 @media(max-width:680px){main{padding:16px}.grid{grid-template-columns:1fr}article{padding:16px}button{padding:11px}header{align-items:flex-start}h1{margin-top:22px}.lead{font-size:16px}}
 @page{size:letter;margin:.58in}
 @media print{details{display:none}body{background:white;font-size:11.5pt;line-height:1.42}main{padding:0}nav,#lab{display:none}#memo[hidden],#memo{display:block!important}h1{font-size:32pt;margin-top:26px}.lead{font-size:13pt}#memo h2{font-size:14pt;margin:18px 0 5px}#memo p{margin:4px 0 15px}header,footer{font-size:10pt}footer{margin-top:25px}small{font-size:9pt}}
-.parameter{justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:6px;margin:8px 0}.parameter input{width:98px;height:32px;border:1px solid #8695a4;border-radius:5px;font:inherit;text-align:right;padding-right:5px}@media print{.onlyweb{display:none}} @media screen{body{--a:#231e34;background:#f6f8fb}h1{font:650 clamp(30px,4vw,44px)/1.1 system-ui}article{box-shadow:0 6px 24px #1020430a}button{border-radius:8px}}</style>
+.parameter{justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:6px;margin:8px 0}.parameter input{width:98px;height:32px;border:1px solid #8695a4;border-radius:5px;font:inherit;text-align:right;padding-right:5px}@media print{.onlyweb{display:none}} @media screen{body{--a:#231e34;background:#f6f8fb}h1{font:650 clamp(30px,4vw,44px)/1.1 system-ui}article{box-shadow:0 6px 24px #1020430a}button{border-radius:8px}}@media screen{body{--a:#8c3322}small{text-transform:none;letter-spacing:.02em}button,input,select{accent-color:var(--a)}:focus-visible{outline:3px solid #347dc7;outline-offset:3px}}</style>
 <main><header><div><a href="index.html">← Reward receipt audit</a></div><nav><a href="#demo">Try it</a><a href="#brief">Pilot brief</a></nav></header>
 <h1>Is a loyalty promotion ready for more stores?</h1><p class=lead>One basket can earn rewards twice when a checkout retries. Reconcile unique purchases with the points ledger first.</p>
 <div id=lab></div>
@@ -30,24 +30,45 @@ function check(id,s){return '<label><input type=checkbox id="'+id+'" '+(state[id
 function select(id,a){return '<select id="'+id+'">'+a.map(v=>'<option '+(state[id]==v?'selected':'')+'>'+v+'</option>').join('')+'</select>'}
 function bar(s,n,max,c='var(--a)'){return s+'<div class="bar"><i style="background:'+c+';width:'+Math.min(100,n/max*100)+'%"></i></div>'}
 function panel(title,content,metric,detail,decision,reason,cta,note,key='done'){
+if(editing){
+ const target=lab.querySelectorAll('article')[1];
+ target.querySelector('small').textContent=metric;
+ target.querySelector('p').innerHTML=detail;
+ target.querySelector('h2').textContent=decision;
+ target.querySelectorAll('p')[1].textContent=reason;
+ const noteEl=target.querySelector('aside');
+ if(noteEl){const button=document.createElement('button');button.id='next';button.dataset.key=key;button.textContent=cta;noteEl.replaceWith(button)}
+ return
+}
 lab.innerHTML='<div class="grid"><article><small>'+title+'</small>'+content+'</article><article aria-live="polite"><small>'+metric+'</small><p>'+detail+'</p><h2>'+decision+'</h2><p>'+reason+'</p>'+(state.done?'<aside tabindex="-1">'+note+'</aside>':'<button id="next" data-key="'+key+'">'+cta+'</button>')+' <button id="reset">Replay</button></article></div>'}
 function draw(){
 let rows=[["Retry", "500", "20", "10020", "1"], ["Balanced", "500", "20", "10000", "0"], ["Offsetting errors", "500", "20", "10000", "2"]], labels=["Qualifying baskets", "Points per basket", "Points posted", "Duplicate event IDs"];
  let nums=rows[choice].slice(1).map((x,i)=>Number(state['v'+i]??x)),[a,b,c,d]=nums;
- let valid=nums.every((x,i)=>Number.isSafeInteger(x)&&x>=0&&x<=1000000&&state['v'+i]!=='')&&a>0&&!(false);
+ let valid=nums.every((x,i)=>Number.isSafeInteger(x)&&x>=0&&x<=1000000&&state['v'+i]!=='')&&a>0&&b>0;
  let v=c-a*b,ok=v==0 && d==0;
- panel('Scenario inputs',tabs(rows.map(r=>r[0]))+labels.map((s,i)=>'<label class="parameter">'+'abcd'[i]+' · '+s+'<input aria-label="'+s+'" type=number id="v'+i+'" min="0" max="1000000" value="'+(state['v'+i]??nums[i])+'"></label>').join('')+'<small>Change a value and press Tab</small>',
- valid?'Estimated result':'Check inputs', valid?'<b style="font-size:26px">'+Number(v.toFixed(2))+'</b> points above expected':'Use whole counts. The first input must be positive and all counts must reconcile.',
- valid?(ok?'Start receipt audit':'Pause expansion'):'Decision paused',valid?('Calculation · '+'c-a × b'+'<br>Proceed when '+ 'result = 0 and d = 0'):'Replay to restore the example.',
+ panel('Scenario inputs',tabs(rows.map(r=>r[0]))+labels.map((s,i)=>'<label class="parameter">'+s+'<input aria-label="'+s+'" type=number id="v'+i+'" min="0" max="1000000" value="'+(state['v'+i]??nums[i])+'"></label>').join('')+'<small>Results update as you type</small>',
+ valid?'Estimated result':'Check inputs', valid?'<b style="font-size:26px">'+Number(v.toFixed(2))+'</b> points above expected':'Use whole counts. Basket count and award must be positive and all counts must reconcile.',
+ valid?(ok?'Start receipt audit':'Pause expansion'):'Decision paused',valid?'Subtract expected points from posted points. Any variance or duplicate pauses expansion. Check individual receipts even when the total matches.':'Replay to restore the example.',
  'Show pilot plan','Run a two-store pilot for seven days. Compare correct awards per eligible receipt after the posting window. Test replayed receipts and returns. Stop on a duplicate award, disable the new rule, reconcile with the retailer and confirm corrected balances before restart.')
 
 }
 function reset(){state={access:true,current:true,fresh:true,schema:true,slots:true};choice=0;draw()}
 lab.onclick=e=>{let t=e.target;if(t.tagName!='BUTTON')return;
 if(t.id==='reset'){reset();lab.querySelector('button').focus();return}
-if(t.dataset.i!=null){state={};choice=+t.dataset.i;state.done=state.lookup=state.resolve=false;draw();lab.querySelectorAll('button')[choice].focus();return}
+if(t.dataset.i!=null){state={access:state.access,current:state.current,slots:state.slots};choice=+t.dataset.i;state.done=state.lookup=state.resolve=false;draw();lab.querySelectorAll('button')[choice].focus();return}
 state[t.dataset.key]=true;draw();lab.querySelector('aside,#next').focus()}
-lab.onchange=e=>{let t=e.target;state[t.id]=t.type==='checkbox'?t.checked:t.value;state.done=false;draw();if(t.type!=="number")document.getElementById(t.id).focus()}
+let editing=false;
+lab.oninput=e=>{
+ const t=e.target;if(t.type!=='number')return;
+ state[t.id]=t.value;state.done=false;
+ editing=true;try{draw()}finally{editing=false}
+};
+lab.onchange=e=>{let t=e.target;if(t.type==='number')return;state[t.id]=t.type==='checkbox'?t.checked:t.value;state.done=false;draw();if(t.type!=="number")document.getElementById(t.id).focus()}
 function page(){let brief=location.hash==='#brief';lab.hidden=brief;memo.hidden=!brief;document.querySelectorAll('nav a').forEach((a,i)=>a.classList.toggle('on',!!i===brief))}
-onhashchange=page;reset();page()
+onhashchange=page;reset();page();
+const from=Number(new URLSearchParams(location.search).get('case')??-1);
+if(Number.isInteger(from)&&from>=0){
+ choice=[2,1,1][from]??0;
+ draw();
+}
 </script></html>

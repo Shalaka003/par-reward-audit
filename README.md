@@ -1,31 +1,19 @@
-# PAR Retail · Can 40 points hide two errors?
+# PAR Retail — Can 40 points hide two errors?
 
-**Loyalty & Rewards Program Manager**
+Work sample for **Loyalty & Rewards Program Manager** by [Shalaka Deshpande](https://www.linkedin.com/in/shalaka3/)
 
-Two shoppers earned 20 points each. Did both get their points?
+Two shoppers earned 20 points each. Receipt 102 received both awards and receipt 103 received none. The store total still balances.
 
-[Open the demo](https://shalaka003.github.io/par-reward-audit/) · [One-page brief](brief.pdf) · [Product context](https://partech.com/solutions/retail/)
+[Open the demo](https://shalaka003.github.io/par-reward-audit/)  •  [Read the brief](brief.pdf)  •  [Try the sandbox](https://shalaka003.github.io/par-reward-audit/sandbox.html)  •  [Product context](https://partech.com/solutions/retail/)
 
-![Store 8 rewards ledger](preview.png)
+## Try it
 
-## Try each scenario
+Switch between **Total** and **Match receipts**. Then open **After review** to see how correcting both accounts leaves the total unchanged.
 
-- **Match receipts** • Pause expansion. 102 was credited twice. 103 got nothing. Check retries and returns before correcting balances.
-- **Total** • The total balances. Match each receipt to the promotion before approving expansion.
-- **After review** • Both receipts reconcile. In this simulated correction, each receipt has one valid award. Verify the full cohort before expanding.
+## Decision rule
 
-## The Ask
+Audit two stores for seven days after allowing time for posting. Require one correct award per eligible receipt, matching totals and retailer confirmation before expanding.
 
-Approve a seven-day audit at two stores. Retail Operations would lead validation. Build approval stays separate.
+---
 
-Equal totals cannot detect offsetting errors. An aggregate check can flag issues, but clearance requires receipt-level matching.
-
-Join store, receipt and promotion IDs after the posting window. Retain retry evidence and reconcile returns and reversals separately.
-
-**Go / no-go** Expand only if every eligible receipt has one correct award, totals reconcile and the retailer confirms corrections. On any duplicate, pause the rule and review affected receipts.
-
-**Outcome** Eligible receipts with exactly one correct award
-
-At Wells Fargo, I automated data checks across six or more systems and reduced reconciliation issues by 20%.
-
-Independent proposal by [Shalaka Deshpande](https://www.linkedin.com/in/shalaka3/). All examples and thresholds are illustrative. Open index.html locally. The [sandbox](sandbox.html) uses simulated inputs only.
+Independent proposal with simulated examples. To run locally, open `index.html` in a browser.
